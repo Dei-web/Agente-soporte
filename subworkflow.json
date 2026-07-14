@@ -1,0 +1,696 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini-2025-08-07",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini-2025-08-07"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -656,
+        224
+      ],
+      "id": "6d7a465c-f905-4e3f-a6f5-9ecec1a4f7dd",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "AiKmfImP6AuJKRXf",
+          "name": "Agente_soporte"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://domotessas.freshservice.com/api/v2/tickets/{{ $('Edit Fields').item.json.ticket_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        336,
+        272
+      ],
+      "id": "53c831e5-137c-4fb1-a3d2-14624e6b8b74",
+      "name": "Ticket",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "Bm2Zjt9QpAdLVO7q",
+          "name": "Freshservices_produccion"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://domotessas.freshservice.com/api/v2/agents/{{ $json.ticket.responder_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        496,
+        272
+      ],
+      "id": "823db058-6116-4aa0-9489-3c8b500802cd",
+      "name": "Agente",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "Bm2Zjt9QpAdLVO7q",
+          "name": "Freshservices_produccion"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  const conversations = item.json.conversations || [];\n\n  const conversacionFormateada = conversations\n    .map(conv => {\n      const autor = conv.incoming ? '- Cliente' : '- Ag';\n      const from = conv.from_email || '';\n      const to = (conv.to_emails || []).join(', ');\n      const cuerpo = (conv.body_text || '').trim();\n\n      return `${autor} (de: ${from} → para: ${to}): \"${cuerpo}\"`;\n    })\n    .join('\\n\\n');\n\n  return {\n    json: {\n      Conversacion: `{\\n${conversacionFormateada}\\n}`\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -944,
+        16
+      ],
+      "id": "f3c66d9c-acef-4873-a125-c35b60156dbf",
+      "name": "Last_message"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1936,
+        32
+      ],
+      "id": "e4174dc1-f5e6-4a63-bec9-6b87ffefbc49",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9f7ef930-7bbc-4d62-ae6f-e2783a58c691",
+              "name": "ticket_id",
+              "value": "={{ $('Ticket1').item.json.ticket.id }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -96,
+        272
+      ],
+      "id": "3de9d91c-89d9-4d08-9747-ea5b51bf09e3",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n\n  const formatFecha = (iso) => iso\n    ? new Date(iso).toLocaleString('es-CO', {\n        timeZone: 'America/Bogota',\n        day: '2-digit',\n        month: '2-digit',\n        year: 'numeric',\n        hour: '2-digit',\n        minute: '2-digit',\n        hour12: true\n      })\n    : '';\n\n  const fechaCreacion = $('Ticket').first().json.ticket.created_at \n    ? new Date($('Ticket').first().json.ticket.created_at) : null;\n  const fechaEdicion  = $('Ticket').first().json.ticket.updated_at  \n    ? new Date($('Ticket').first().json.ticket.updated_at)  : null;\n\n  let diferencia = '';\n  if (fechaCreacion && fechaEdicion) {\n    const ms    = fechaEdicion - fechaCreacion;\n    const dias  = Math.floor(ms / (1000 * 60 * 60 * 24));\n    const horas = Math.floor((ms % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));\n    const mins  = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60));\n    diferencia  = `${dias}d ${horas}h ${mins}m`;\n  }\n\n  return {\n    json: {\n      ticket_id:          $('Ticket').first().json.ticket.id,\n      estado:             'sin documentacion',\n      agente_email:       $('Agente').first().json.agent.email,\n      nombre: `${$('Agente').first().json.agent.first_name} ${$('Agente').first().json.agent.last_name}`,\n      tipo:               $('Ticket').first().json.ticket.type,\n      responder_id:       $('Agente').first().json.agent.id,\n      asunto:             $('Ticket').first().json.ticket.subject,\n      fecha_creacion:     formatFecha($('Ticket').first().json.ticket.created_at),\n      ultima_modificacion: formatFecha($('Ticket').first().json.ticket.updated_at),\n      tiempo_abierto:     diferencia\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        848,
+        272
+      ],
+      "id": "76786018-9407-445e-87ce-1d8a79675c62",
+      "name": "return_black"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -976,
+        288
+      ],
+      "id": "f72a2f0f-4909-4315-ac5b-4afc68ed14f8",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://domotessas.freshservice.com/api/v2/tickets/{{ $('Ticket1').item.json.ticket.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"custom_fields\": {\n    \"documentacion\": \"True\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "22eb5f6e-c6ac-46eb-b2c8-f39903b9dc39",
+      "name": "set_state_Document",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "Bm2Zjt9QpAdLVO7q",
+          "name": "Freshservices_produccion"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO tickets_doc (\n    ticket_id,\n    asunto,\n    fecha_creacion,\n    ultima_edicion,\n    id_estado,\n    updated_at,\n    agente,\n    estado_ticket\n)\nVALUES (\n    {{ $('Ticket1').first().json.ticket.id }},\n \n    '{{ $('Ticket1').first().json.ticket.subject.replace(/'/g, \"''\") }}',\n \n    '{{ $('Ticket1').first().json.ticket.created_at }}',\n \n    '{{ $('Ticket1').first().json.ticket.updated_at }}',\n \n    1,\n \n    CURRENT_TIMESTAMP,\n \n    '{{ (`${$(\"Agente-2\").first().json.agent.first_name} ${$(\"Agente-2\").first().json.agent.last_name}`).replace(/'/g, \"''\") }}',\n \n    '{{ $('Status1').item.json.estado_ticket.replace(/'/g, \"''\") }}'\n)\n \nON CONFLICT (ticket_id)\n \nDO UPDATE SET\n    asunto = EXCLUDED.asunto,\n    fecha_creacion = EXCLUDED.fecha_creacion,\n    ultima_edicion = EXCLUDED.ultima_edicion,\n    id_estado = EXCLUDED.id_estado,\n    agente = EXCLUDED.agente,\n    estado_ticket = EXCLUDED.estado_ticket,\n    updated_at = CURRENT_TIMESTAMP;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        544,
+        0
+      ],
+      "id": "12a92d7b-1193-4caa-a680-8e46f4dd8e19",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "6PRFJjAso3ivzsPz",
+          "name": "Listas"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO tickets_doc (\n    ticket_id,\n    asunto,\n    fecha_creacion,\n    ultima_edicion,\n    id_estado,\n    updated_at,\n    agente,\n    estado_ticket\n)\nVALUES (\n    {{ $('Ticket1').first().json.ticket.id }},\n \n    '{{ $('Ticket1').first().json.ticket.subject.replace(/'/g, \"''\") }}',\n \n    '{{ $('Ticket1').first().json.ticket.created_at }}',\n \n    '{{ $('Ticket1').first().json.ticket.updated_at }}',\n \n    3,\n \n    CURRENT_TIMESTAMP,\n \n    '{{ (`${$(\"Agente\").first().json.agent.first_name} ${$(\"Agente\").first().json.agent.last_name}`).replace(/'/g, \"''\") }}',\n \n    '{{ $('Status').item.json.estado_ticket.replace(/'/g, \"''\") }}'\n)\n \nON CONFLICT (ticket_id)\n \nDO UPDATE SET\n    asunto = EXCLUDED.asunto,\n    fecha_creacion = EXCLUDED.fecha_creacion,\n    ultima_edicion = EXCLUDED.ultima_edicion,\n    id_estado = EXCLUDED.id_estado,\n    agente = EXCLUDED.agente,\n    estado_ticket = EXCLUDED.estado_ticket,\n    updated_at = CURRENT_TIMESTAMP;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        672,
+        272
+      ],
+      "id": "102dca09-7e53-4216-86e3-42b4940d27be",
+      "name": "Execute a SQL query1",
+      "credentials": {
+        "postgres": {
+          "id": "6PRFJjAso3ivzsPz",
+          "name": "Listas"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8ff9d2b0-4307-431b-9dce-0557598fa9cf",
+              "leftValue": "={{ $json.ticket.responder_id }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1520,
+        32
+      ],
+      "id": "b3581b0a-93c8-49f7-891c-5dab3e471fbf",
+      "name": "Asignado Agentes?"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Historial conversaciones: \"{{ $json.Conversacion }}\"\n\nMetadatos: \nAsunto: \"{{ $('Ticket1').item.json.ticket.subject }}\",\nDescripción: \"{{ $('Ticket1').item.json.ticket.description_text }}\". ",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=Contexto: \nEstas recibiendo el historial de la conversación de un ticket cerrado, este historial esta estructurado de la siguiente manera: \"- Ag: \" Para respuestas que dan nuestros agentes y \"- Cliente: \" para las respuestas que dan nuestros clientes. Basicamente el historico es toda la trazabilidad del ticket (Desde que se crea hasta que su cierre). Una documentación valida es:  \n\nDocumentación:\nSe considera una \"Documentación valida\" cuando nuestro agente de soporte (- Ag: ) comunica de forma clara las acciones que se estan tomando para la reslución del ticket. Una vez el ticket cerrado el agente de soporte debe generar un breve resumen donde exponga y describa la solución realizada.\n\nA tener en cuenta:\n- Se pragmatico en la validación de la documentación.\n- Valida la ortografia usada por los agentes.\n- Existiran tickets donde el cliente (- Cliente: ) no responde, estos tickets se cierran por inactividad, eso quiere decir que la docuementación sera la comunicación del cierre del ticket. Dejando claro el porque se cerro (independientemente si se escalo o no)\n- Puedes usar la metada como contexto adicional de la conversación.\n\nObjetivo: \nRealizar un análisis de toda la trazabilidad del ticket para validar si nuestro agente de soporte (- Ag) a documento el ticket de forma válida. \n\nFlujo de trabajo:\n1. Obtienes el historico (trazabilidad) del ticket.\n2. Realizas el análisis respectivo de la trazabilidad. \n3. Con base al analisis (paso 2) generas una respuesta de validacion: 0 = \"Sin Documentación\",  0.5 = \"Documentación Incoherente\" o 1 = \"Documentación Válida\".\n4. Generar un comentario sobre la respuesta dada (paso 3). \n5. El output de salida debe ser EXACTAMENTE:\n\n[\n  {\n  \"output\":\n  {\"validacion\": 0 ,\n    \"observacion\":\"string_corto\"}\n  }\n]\n\n\nLimites: \n- No debes responder por fuera o agrear texto fuera del Ouput de salida definido en el paso 5. \n- Tu respuesta final debe ser el paso 5"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -656,
+        16
+      ],
+      "id": "3d6cca6f-776c-4fde-b0b0-1d99320b3e8f",
+      "name": "Agen_Doc",
+      "alwaysOutputData": false,
+      "retryOnFail": true,
+      "maxTries": 5
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "[\n  {\n  \"output\":\n  {\"validacion\": 0 ,\n    \"observacion\":\"string_corto\"}\n  }\n]"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -512,
+        336
+      ],
+      "id": "99bda52d-8cbb-4965-8455-c75139b998eb",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "url": "=https://domotessas.freshservice.com/api/v2/tickets/{{ $json.ticket.id }}?include=conversations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1744,
+        32
+      ],
+      "id": "892e97e7-3348-4475-9fe4-8b032497c854",
+      "name": "Ticket1",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "Bm2Zjt9QpAdLVO7q",
+          "name": "Freshservices_produccion"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "35e7370a-2185-40ad-a77e-8fc38689b70c",
+              "leftValue": "={{ $json.output[0].output.validacion }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "aec9a752-80b5-4ef5-a45d-99446c695822",
+              "leftValue": "={{ $json.output[0].output.validacion }}",
+              "rightValue": 0.5,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -304,
+        16
+      ],
+      "id": "88459578-15f7-43b5-ad7c-65f43cc606da",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const estado_ticket = {\n    2: 'Abierto',\n    3: 'Pendiente',\n    7: 'Esperando respuesta',\n    8: 'Esperando respuesta',\n    4: 'Cerrado'\n}[$('Ticket1').first().json.ticket.status] ?? 'Desconocido';\n\nreturn { estado_ticket };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        272
+      ],
+      "id": "b3e4cde3-05de-4930-b532-c744ced548f8",
+      "name": "Status"
+    },
+    {
+      "parameters": {
+        "jsCode": "const estado_ticket = {\n    2: 'Abierto',\n    3: 'Pendiente',\n    7: 'Esperando respuesta',\n    8: 'Esperando respuesta',\n    4: 'Cerrado'\n}[$('Ticket1').first().json.ticket.status] ?? 'Desconocido';\n\nreturn { estado_ticket };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        176,
+        0
+      ],
+      "id": "b7db95cb-f027-4bce-bf7d-58bfb3d6442f",
+      "name": "Status1"
+    },
+    {
+      "parameters": {
+        "url": "=https://domotessas.freshservice.com/api/v2/agents/{{ $('Ticket1').item.json.ticket.responder_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        368,
+        0
+      ],
+      "id": "ee0d56fe-62d1-464a-839f-556755ab0130",
+      "name": "Agente-2",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "Bm2Zjt9QpAdLVO7q",
+          "name": "Freshservices_produccion"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://domotessas.freshservice.com/api/v2/tickets/{{ $json.ticket.id }}/conversations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 2,
+              "batchInterval": 500
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1248,
+        16
+      ],
+      "id": "0b7af735-f98e-43eb-8cb3-3a523c17f62d",
+      "name": "Conversaciones",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "Bm2Zjt9QpAdLVO7q",
+          "name": "Freshservices_produccion"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agen_Doc",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ticket": {
+      "main": [
+        [
+          {
+            "node": "Agente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Last_message": {
+      "main": [
+        [
+          {
+            "node": "Agen_Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Ticket1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "set_state_Document": {
+      "main": [
+        [
+          {
+            "node": "Status1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query1": {
+      "main": [
+        [
+          {
+            "node": "return_black",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Asignado Agentes?": {
+      "main": [
+        [
+          {
+            "node": "Conversaciones",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agen_Doc": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Agen_Doc",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ticket1": {
+      "main": [
+        [
+          {
+            "node": "Asignado Agentes?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "set_state_Document",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status": {
+      "main": [
+        [
+          {
+            "node": "Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status1": {
+      "main": [
+        [
+          {
+            "node": "Agente-2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente-2": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversaciones": {
+      "main": [
+        [
+          {
+            "node": "Last_message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "ticket": {
+          "acknowledged_by_id": null,
+          "acknowledged_at": null,
+          "planned_start_date": "2026-06-25T19:50:00Z",
+          "planned_end_date": "2026-07-06T14:03:21Z",
+          "planned_effort": null,
+          "subject": "open",
+          "group_id": 23000236303,
+          "department_id": null,
+          "category": "Soporte Interno",
+          "sub_category": "ALERTAS",
+          "item_category": "SOPHOS CENTRAL",
+          "requester_id": 23000785544,
+          "responder_id": 23004930451,
+          "due_by": "2026-07-06T14:03:21Z",
+          "fr_escalated": false,
+          "deleted": false,
+          "spam": false,
+          "email_config_id": null,
+          "fwd_emails": [],
+          "reply_cc_emails": [],
+          "cc_emails": [],
+          "is_escalated": false,
+          "fr_due_by": "2026-06-26T14:03:21Z",
+          "id": 15427,
+          "priority": 2,
+          "status": 4,
+          "source": 14,
+          "created_at": "2026-06-25T20:03:21Z",
+          "updated_at": "2026-06-25T20:05:10Z",
+          "workspace_id": 2,
+          "requested_for_id": 23000785544,
+          "to_emails": null,
+          "type": "Incident",
+          "description": "<div id=\"alert_incident_info\">\n<div>\n\n<div class=\"disclaimer\">Esta alerta de correo electrónico fue generada por Sophos Central. No responda a este mensaje.</div>\n\n<div>\n    <img alt=\"Sophos Central\" src=\"https://domotessas.alerts.freshservice.com/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBCUHVTckRzPSIsImV4cCI6bnVsbCwicHVyIjoiYmxvYl9pZCJ9fQ==--a884a587037702a9cd57259b877183305525db32/attachment.png\">\n</div>\n<div></div>\n\n    <div><strong>Detalles del evento de Sophos Central para DOMOTES SAS</strong></div>\n\n<div>\n<strong>Qué ocurrió:</strong> Un ordenador ya no envía señales de Security Heartbeat al firewall de Sophos, pero sigue enviando tráfico de red. Es posible que el ordenador esté en peligro.</div>\n\n<div>\n<strong>Dónde ocurrió:</strong> LBAQ58-DOMO</div>\n<div>\n<strong>Usuario asociado con el dispositivo:</strong> LBAQ58-DOMO\\sopor</div>\n<div>\n<strong>Qué gravedad tiene:</strong> Alta</div>\n\n\n<div>\n<strong>Qué ha hecho Sophos hasta ahora:</strong> Es posible que el firewall de Sophos haya restringido el acceso a la red del equipo (en función de la política establecida por su empresa).</div>\n<div>\n<strong>Qué debe hacer:</strong> Póngase en contacto con el administrador del firewall de Sophos para obtener más información.</div>\n\n<br>\n<div><strong>Fuentes de ayuda:</strong></div>\n\n<div>Documentación de Sophos Central: <a href=\"https://docs.sophos.com/central/customer/help/es-es/index.html\" rel=\"noreferrer\">https://docs.sophos.com/central/customer/help/es-es/index.html</a>.</div>\n\n<div>Preguntas más frecuentes (FAQ) de Sophos Central - <a href=\"https://community.sophos.com/kb/es-es/119598\" rel=\"noreferrer\">https://community.sophos.com/kb/es-es/119598</a>.</div>\n<br>\n<div>Regístrese en <a href=\"https://central.sophos.com/?utm_source=alerts&amp;utm_medium=email&amp;utm_term=Alta\" rel=\"noreferrer\">https://central.sophos.com/</a> para más información</div>\n<div>Nota: Dependiendo de la opción elegida para la frecuencia de los correos electrónicos de alerta, enviaremos un correo para una alerta de cada tipo (por ejemplo, una alerta para un evento de error de protección) por cada periodo de 24 horas o bien enviaremos un correo electrónico por cada alerta. Tal vez tenga más alertas del mismo tipo en el panel de control de la consola de Sophos Central.</div>\n\n</div>          <table><tbody>          <tr>          <td class=\"alert-incident-info-key\">Created Time</td>          <td class=\"alert-incident-info-value format-date\">Thu, 25 Jun  3:02 PM</td>          </tr>          <tr>          <td class=\"alert-incident-info-key\">Integration Name</td>          <td class=\"alert-incident-info-value\">Integración Sophos Central - Domotes</td>          </tr>          <tr>          <td class=\"alert-incident-info-key\">Node</td>          <td class=\"alert-incident-info-value\"></td>          </tr>          <tr>          <td class=\"alert-incident-info-key\">Metric Name</td>          <td class=\"alert-incident-info-value\"></td>          </tr>          <tr>          <td class=\"alert-incident-info-key\">Metric Value</td>          <td class=\"alert-incident-info-value\"></td>          </tr>          <tr>          <td class=\"alert-incident-info-key\">Resource</td>          <td class=\"alert-incident-info-value\"></td>          </tr>          <tr>          <td class=\"alert-incident-info-key\">Alert Tags</td>          <td class=\"alert-incident-info-value\"></td>          </tr>          \n          </tbody></table>\n</div>",
+          "description_text": "Esta alerta de correo electrónico fue generada por Sophos Central. No responda a este mensaje. \n\n \n    \n \n \n\n     Detalles del evento de Sophos Central para DOMOTES SAS \n\n Qué ocurrió: Un ordenador ya no envía señales de Security Heartbeat al firewall de Sophos, pero sigue enviando tráfico de red. Es posible que el ordenador esté en peligro. \n\n Dónde ocurrió: LBAQ58-DOMO \n Usuario asociado con el dispositivo: LBAQ58-DOMO\\sopor \n Qué gravedad tiene: Alta \n\n\n Qué ha hecho Sophos hasta ahora: Es posible que el firewall de Sophos haya restringido el acceso a la red del equipo (en función de la política establecida por su empresa). \n Qué debe hacer: Póngase en contacto con el administrador del firewall de Sophos para obtener más información. \n\n \n Fuentes de ayuda: \n\n Documentación de Sophos Central: https://docs.sophos.com/central/customer/help/es-es/index.html. \n\n Preguntas más frecuentes (FAQ) de Sophos Central - https://community.sophos.com/kb/es-es/119598. \n \n Regístrese en https://central.sophos.com/ para más información \n Nota: Dependiendo de la opción elegida para la frecuencia de los correos electrónicos de alerta, enviaremos un correo para una alerta de cada tipo (por ejemplo, una alerta para un evento de error de protección) por cada periodo de 24 horas o bien enviaremos un correo electrónico por cada alerta. Tal vez tenga más alertas del mismo tipo en el panel de control de la consola de Sophos Central. \n\n                               Created Time          Thu, 25 Jun  3:02 PM                              Integration Name          Integración Sophos Central - Domotes                              Node                                        Metric Name                                        Metric Value                                        Resource                                        Alert Tags",
+          "custom_fields": {
+            "agenteia": "Inicial",
+            "documentacion": "False",
+            "fecha_final": null,
+            "fecha_inicial": null,
+            "major_incident_type": null,
+            "pais": "Colombia",
+            "business_impact": null,
+            "impacted_locations": null,
+            "no_of_customers_impacted": null,
+            "agenda_correos_invitados": null
+          },
+          "tasks_dependency_type": 0,
+          "sla_policy_id": 23000090410,
+          "impact": 1,
+          "urgency": 1,
+          "bcc_emails": [],
+          "applied_business_hours": 23000008342,
+          "created_within_business_hours": true,
+          "resolution_notes": null,
+          "resolution_notes_html": null,
+          "attachments": []
+        }
+      }
+    ]
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0063d9ef8a990d0a87e6c46d7784a1d073f5a7f689cf5bc689e37843d23c7cab"
+  }
+}

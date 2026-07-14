@@ -1,0 +1,2060 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Trigger -> Ejecución 4:30 pm \nSe ejecuta 30 minutos antes de finalizar el dia laboral, valida los domingos y festivos para respetar los dias de descanso ",
+        "height": 368,
+        "width": 672,
+        "color": "#0F1629"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -4464,
+        1232
+      ],
+      "typeVersion": 1,
+      "id": "6f47dd9d-61a8-493d-8be0-a05a742c73f0",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ticket_id\nFROM tickets_doc\nWHERE id_estado IN (1, 2);",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -1056,
+        1376
+      ],
+      "id": "81ed0d7f-7264-463a-bd52-999980678cb6",
+      "name": "Filter",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "6PRFJjAso3ivzsPz",
+          "name": "Listas"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1b3179e9-2599-4310-ae5e-c51b8e3ef1e9",
+              "name": "number_ticket",
+              "value": "={{ $json.id }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -144,
+        1392
+      ],
+      "id": "21ccc8eb-2aa9-4f25-980c-ec9d6b1dc62a",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "batchSize": "=1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -400,
+        1376
+      ],
+      "id": "c241068e-f42a-42d9-a5e0-5fb79ceb5d4a",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "url": "=https://domotessas.freshservice.com/api/v2/tickets/{{ $json.number_ticket }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        272,
+        1392
+      ],
+      "id": "e923a860-de64-4c91-a7fc-370e20cca461",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "Bm2Zjt9QpAdLVO7q",
+          "name": "Freshservices_produccion"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "zUiF4DD1MbsG3DMV",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/zUiF4DD1MbsG3DMV",
+          "cachedResultName": "ag_AnalizadorContexto_produccion"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        1536,
+        1408
+      ],
+      "id": "3eacc412-b65f-49cb-9320-d5309b149409",
+      "name": "Analizador"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2384,
+        1504
+      ],
+      "id": "74d8c877-60d9-4acd-89ec-ec2fb76f3e8c",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "url": "=https://domotessas.freshservice.com/api/v2/agents/{{ $('If1').first().json.ticket.responder_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 2,
+              "batchInterval": 500
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2160,
+        1120
+      ],
+      "id": "036e60b9-5e9f-40ef-bcff-060dea4ddd7f",
+      "name": "Agent_2",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "Bm2Zjt9QpAdLVO7q",
+          "name": "Freshservices_produccion"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## se evalua el  retraso de tickets\n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/components/sticky-notes/)",
+        "height": 720,
+        "width": 836
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1920,
+        1136
+      ],
+      "typeVersion": 1,
+      "id": "481ad90c-8d52-4121-90e6-bad8abf90946",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "# Se recorren y se busca en la mesa de ayuda\n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/components/sticky-notes/)",
+        "height": 608,
+        "width": 772,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -368,
+        1120
+      ],
+      "typeVersion": 1,
+      "id": "20ceebed-11ad-4208-8881-1ab5126aa443",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "## Se valida su estado\n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/components/sticky-notes/)",
+        "height": 608,
+        "width": 368
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        848,
+        1136
+      ],
+      "typeVersion": 1,
+      "id": "3228911d-a49a-4595-b256-d882fb3915c5",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "content": "## pasa al analizador\n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/components/sticky-notes/)",
+        "height": 608,
+        "width": 672
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1232,
+        1136
+      ],
+      "typeVersion": 1,
+      "id": "5aa3246f-5cc1-4dba-af8e-dcf385f56193",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "jsCode": "const staticData = $getWorkflowStaticData('global');\n\nconst atrasados = staticData.atrasados || [];\nconst sinDoc    = staticData.sinDoc    || [];\nconst agendados = staticData.agendados || [];\n\n// Limpiar para la próxima ejecución\nstaticData.atrasados = [];\nstaticData.sinDoc    = [];\nstaticData.agendados = [];\n\nreturn [{\n  json: {\n    atrasados,\n    sinDoc,\n    agendados,\n    total_atrasados: atrasados.length,\n    total_sin_doc:   sinDoc.length,\n    total_agendados: agendados.length\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "164263a8-96aa-4d66-bcf8-69bca0ea1f51",
+      "name": "Listas_informes "
+    },
+    {
+      "parameters": {
+        "jsCode": "const statusCode = $('HTTP Request1').first().json.ticket.status;\n \nconst staticData = $getWorkflowStaticData('global');\nif (!staticData.sinDoc) staticData.sinDoc = [];\n \n// ── Mapeo de estados ──────────────────────────────────────────────────────────\nconst STATUS_MAP = {\n  2: 'En proceso',\n  3: 'Esperando su respuesta',\n  4: 'El ticket ha sido Resuelto',\n  5: 'El ticket ha sido cerrado',\n  6: 'Agendado',\n  7: 'En Proceso',\n  8: 'Esperando Respuesta',\n  9: 'Solicitud Finalizada',\n  10: 'Escalado a Fabrica',\n  11: 'El ticket ha sido Reabierto',\n};\n \nconst item = $input.item.json;\nconst estado_ticket = statusCode !== null\n  ? (STATUS_MAP[statusCode] ?? `Desconocido (${statusCode})`)\n  : null;\n \n// ── Evitar duplicados ─────────────────────────────────────────────────────────\nconst exists = staticData.sinDoc.some(t => t.ticket_id === item.ticket_id);\nif (!exists && item.ticket_id) {\n  staticData.sinDoc.push({\n    ticket_id:           item.ticket_id,\n    agente_email:        item.agente_email,\n    responder_id:        item.responder_id,\n    fecha_creacion:      item.fecha_creacion,\n    ultima_modificacion: item.ultima_modificacion ?? item.updated_at ?? null,\n    Asunto:              item.asunto,\n    estado:              item.estado,\n    estado_ticket,\n    tipo:                item.tipo,\n    nombre:              item.nombre,\n    tiempo_abierto:      item.tiempo_abierto,\n  });\n}\n \nreturn [{\n  json: {\n    acumulado: true,\n    // ── Debug — eliminar cuando confirmes los campos ──\n    debug: {\n      keys_recibidas:      Object.keys(item),\n      ultima_modificacion: item.ultima_modificacion,\n      updated_at:          item.updated_at,\n      statusCode,\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1952,
+        1408
+      ],
+      "id": "b7c87ed4-d629-47a9-9686-b117c7eb6fe5",
+      "name": "Acomulador 2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d6ab58cb-8942-429a-9e37-2b1ae5c02c9d",
+              "leftValue": "={{ parseFloat($json.ultima_actividad) }}",
+              "rightValue": 16,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1952,
+        1136
+      ],
+      "id": "234ef0a9-7a54-430d-88e9-3ad14fa6827e",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\n\nconst result = {};\n\nfunction ensure(email) {\n  if (!result[email]) {\n    result[email] = {\n      atrasados: [],\n      sinDoc: [],\n      agendados: []\n    };\n  }\n}\n\n// procesar atrasados\nfor (const item of (input.atrasados || [])) {\n  const email = item.agente_email;\n  ensure(email);\n  result[email].atrasados.push({\n    ticket_id: item.ticket_id,\n    tipo_caso: item.tipo_caso,\n    estado: item.estado,\n    nombre: item.nombre,\n    asunto: item.asunto,\n    fecha_creacion: item.fecha_inicio,\n    fecha_ultima_edicion: item.fecha_ultima_edicion,\n    responder_id: item.responder_id,\n    Horas_de_atraso_laborales: item.Horas_de_atraso_laborales\n  });\n}\n\n// procesar sin documentacion\nfor (const item of (input.sinDoc || [])) {\n  const email = item.agente_email;\n  ensure(email);\n  result[email].sinDoc.push({\n    ticket_id: item.ticket_id,\n    tipo_de_caso: item.tipo,\n    nombre: item.nombre,\n    fecha_creacion: item.fecha_crecaion,\n    agente_email: item.agente_email,\n    asunto: item.Asunto,\n    ultima_modificacion: item.ultima_modificacion\n  });\n}\n\n// procesar agendados\nfor (const item of (input.agendados || [])) {\n  const email = item.agente_email;\n  ensure(email);\n  result[email].agendados.push({\n    ticket_id: item.ticket_id,\n    tipo: item.tipo,\n    nombre: item.nombre,\n    estado: item.estado,\n    responder_id: item.responder_id,\n    fecha_creacion: item.fecha_creacion,\n    fecha_ultima_edicion: item.fecha_ultima_edicion\n  });\n}\n\nreturn [{ json: result }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "id": "84ed21ab-dbdc-4030-b7ca-53a3fdac7364",
+      "name": "Distincion x agents"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst result = [];\n\n// ─── Parsea ISO o formato localizado es-CO ───────────────────────────────────\nconst parseFecha = (str) => {\n  if (!str) return null;\n\n  // Intentar ISO primero\n  const iso = new Date(str);\n  if (!isNaN(iso)) return iso;\n\n  // Formato: \"24/04/2026, 02:11 p. m.\"\n  const match = str.match(/(\\d{2})\\/(\\d{2})\\/(\\d{4}),\\s*(\\d{2}):(\\d{2})\\s*(a\\.|p\\.)\\s*m\\./i);\n  if (!match) return null;\n\n  let [, day, month, year, hour, min, period] = match;\n  hour = parseInt(hour);\n  if (period.toLowerCase().startsWith('p') && hour !== 12) hour += 12;\n  if (period.toLowerCase().startsWith('a') && hour === 12) hour = 0;\n\n  return new Date(Date.UTC(+year, +month - 1, +day, hour + 5, +min));\n};\n\nconst formatFecha = (val) => {\n  const date = parseFecha(val);\n  if (!date || isNaN(date)) return '';\n  return date.toLocaleString('es-CO', {\n    timeZone: 'America/Bogota',\n    day: '2-digit',\n    month: '2-digit',\n    year: 'numeric',\n    hour: '2-digit',\n    minute: '2-digit',\n    hour12: true\n  });\n};\n\nconst calcDiferencia = (inicio, fin) => {\n  const a = parseFecha(inicio);\n  const b = parseFecha(fin);\n  if (!a || !b) return '';\n  const ms = b - a;\n  if (ms < 0) return '';\n  const dias  = Math.floor(ms / (1000 * 60 * 60 * 24));\n  const horas = Math.floor((ms % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));\n  const mins  = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60));\n  return `${dias}d ${horas}h ${mins}m`;\n};\n\n// ─── Recorrer agentes ────────────────────────────────────────────────────────\nfor (const [correo, data] of Object.entries(input)) {\n  const tickets = [];\n\n  // 🔴 Atrasados\n  for (const t of (data.atrasados || [])) {\n    tickets.push({\n      ticket_id:      t.ticket_id,\n      nombre_agente:  t.nombre,\n      tipo:           t.tipo_caso,\n      estado:         t.estado,\n      asunto:         t.asunto,\n      fecha_creacion: formatFecha(t.fecha_creacion),\n      ultima_edicion: formatFecha(t.fecha_ultima_edicion),\n      tiempo_abierto: calcDiferencia(t.fecha_creacion, t.fecha_ultima_edicion),\n      horas_atraso:   `${t.Horas_de_atraso_laborales}h`,\n    });\n  }\n\n  // 🔵 Sin documentar\n  for (const t of (data.sinDoc || [])) {\n    tickets.push({\n      ticket_id:      t.ticket_id,\n      nombre_agente:  t.nombre,\n      tipo:           t.tipo_de_caso,\n      estado:         'sinDoc',\n      asunto:         t.asunto,\n      fecha_creacion: formatFecha(t.fecha_creacion),\n      ultima_edicion: formatFecha(t.ultima_modificacion),\n    });\n  }\n\n  // 🟡 Agendados\n  for (const t of (data.agendados || [])) {\n    tickets.push({\n      ticket_id:      t.ticket_id,\n      nombre_agente:  t.nombre,\n      tipo:           t.tipo,\n      estado:         t.estado,\n      asunto:         t.tipo,\n      fecha_creacion: formatFecha(t.fecha_creacion),\n      ultima_edicion: formatFecha(t.fecha_ultima_edicion),\n      tiempo_abierto: calcDiferencia(t.fecha_creacion, t.fecha_ultima_edicion),\n    });\n  }\n\n  result.push({\n    correo,\n    total_tickets: tickets.length,\n    tickets\n  });\n}\n\nreturn result.map(item => ({ json: item }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        0
+      ],
+      "id": "b01f8b5d-0423-4593-adfe-72fedabc647d",
+      "name": "Armar_excel"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "binaryPropertyName": "=Auditoria ticket atrasados {{$now.format('DD-MM')}}",
+        "options": {
+          "fileName": "=Auditoria ticket atrasados {{$now.format('DD-MM')}}.xlsx"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1168,
+        16
+      ],
+      "id": "6d821d08-2487-4f43-89e2-691d1e25c472",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        704,
+        0
+      ],
+      "id": "7e188dbe-d260-45e8-8b59-f34356ef8130",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst output = [];\n\nfor (const item of items) {\n  const correo = item.json.correo;\n  const tickets = item.json.tickets || [];\n\n  for (const t of tickets) {\n    output.push({\n      json: {\n        ticket_id: t.ticket_id,\n        nombre: t.nombre_agente,\n        tipo: t.tipo,\n        estado: t.estado,\n        asunto: t.asunto,\n        fecha_creacion:t.fecha_creacion,\n        ultima_edicion: t.ultima_edicion,\n        atraso: t.tiempo_abierto,\n      }\n    });\n  }\n}\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        16
+      ],
+      "id": "ed757c65-7617-443d-bb9e-0dd370468fcc",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "6fd974b9-b40f-466f-83e6-dca33e3f9533",
+                    "leftValue": "={{ $json.ticket.status.toString() }}",
+                    "rightValue": "2",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Open"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "61e00287-2d9b-4234-bc7a-2803318e3d7d",
+                    "leftValue": "={{ $json.ticket.status.toString() }}",
+                    "rightValue": "7",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "esperando respuesta"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "7ffb4e72-0916-4a57-8ebb-267c3500f345",
+                    "leftValue": "={{ $json.ticket.status.toString() }}",
+                    "rightValue": "3",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Pending"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ticket.status.toString() }}",
+                    "rightValue": "5",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "eecd1250-c4db-462a-82ad-7bdd1b0189e8"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Close"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "03aa1353-3827-4434-a435-e6f26a61369c",
+                    "leftValue": "={{ $json.ticket.status.toString() }}",
+                    "rightValue": "4",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "El ticket ha sido Resuelto"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "457e37d1-604a-47e3-8fcd-8470706eb6cd",
+                    "leftValue": "={{ $json.ticket.status.toString() }}",
+                    "rightValue": "6",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Agendado"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "68a6b906-5455-413f-84a8-b74103a57b66",
+                    "leftValue": "={{ $json.ticket.status.toString() }}",
+                    "rightValue": "8",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Esperando respuesta 2"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        928,
+        1328
+      ],
+      "id": "5bead700-8da3-4dc6-ab5f-1cd6a178c3b4",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0bd86801-a883-4780-aa97-09db28826d80",
+              "leftValue": "={{ $json.en_retraso }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1792,
+        1760
+      ],
+      "id": "464bb167-795d-405f-945c-4e4e45eebe4e",
+      "name": "If"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2144,
+        1920
+      ],
+      "id": "7f09a114-353e-4397-b33a-0898451b5fa0",
+      "name": "no hace nada"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst SLA_HORAS = 8;\n \nconst festivos = new Set([\n  \"2026-01-01\",\"2026-01-12\",\"2026-03-23\",\"2026-04-02\",\"2026-04-03\",\n  \"2026-05-01\",\"2026-05-18\",\"2026-06-08\",\"2026-06-15\",\"2026-06-29\",\n  \"2026-07-20\",\"2026-08-07\",\"2026-08-17\",\"2026-10-12\",\"2026-11-02\",\n  \"2026-11-16\",\"2026-12-08\",\"2026-12-25\"\n]);\n \nfunction getFechaInicial(data) {\n  return (\n    data?.custom_fields?.fecha_inicial ||\n    data?.ticket?.custom_fields?.fecha_inicial ||\n    data?.fecha_inicial ||\n    null\n  );\n}\n \nfunction esFestivo(fecha) {\n  const f = fecha.toISOString().split(\"T\")[0];\n  return festivos.has(f);\n}\n \nfunction esDiaHabil(fecha) {\n  const dia = fecha.getUTCDay();\n  return dia !== 0 && dia !== 6 && !esFestivo(fecha);\n}\n \nfunction estaEnHorarioLaboral(fecha) {\n  const hora = fecha.getUTCHours() - 5;\n  const minutos = fecha.getUTCMinutes();\n  const totalMin = hora * 60 + minutos;\n  return (\n    (totalMin >= 480 && totalMin < 750) ||\n    (totalMin >= 810 && totalMin < 1020)\n  );\n}\n \nfunction formatearTiempo(minutosHabiles) {\n  const totalMin = Math.floor(minutosHabiles);\n  const dias = Math.floor(totalMin / 510);        // 510 min = jornada completa (4.5h + 3.5h)\n  const restMin = totalMin % 510;\n  const horas = Math.floor(restMin / 60);\n  const mins = restMin % 60;\n \n  const partes = [];\n  if (dias > 0)   partes.push(`${dias}d`);\n  if (horas > 0)  partes.push(`${horas}h`);\n  if (mins > 0 || partes.length === 0) partes.push(`${mins}m`);\n \n  return partes.join(' ');\n}\n \nreturn items.map(item => {\n  const data = item.json;\n  const fechaInicialRaw = getFechaInicial(data);\n \n  if (!fechaInicialRaw) {\n    return { json: { error: \"sin fecha_inicial\" } };\n  }\n \n  const inicio = new Date(fechaInicialRaw);\n  const fin = new Date();\n  let minutosHabiles = 0;\n  let cursor = new Date(inicio);\n \n  while (cursor < fin) {\n    if (esDiaHabil(cursor) && estaEnHorarioLaboral(cursor)) {\n      minutosHabiles++;\n    }\n    cursor.setUTCMinutes(cursor.getUTCMinutes() + 1);\n  }\n \n  const horasHabiles = minutosHabiles / 60;\n  const enRetraso = horasHabiles > SLA_HORAS;\n  const horasAtraso = enRetraso ? Number((horasHabiles - SLA_HORAS).toFixed(2)) : 0;\n  const tiempoFormateado = formatearTiempo(minutosHabiles);\n \n  return {\n    json: {\n      horas_habiles:     Number(horasHabiles.toFixed(2)),\n      en_retraso:        enRetraso,\n      businessHours:     horasAtraso,          // horas laborales de atraso sobre el SLA\n      tiempo_formateado: tiempoFormateado      // ej: \"1d 2h 15m\"\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1552,
+        1760
+      ],
+      "id": "8450cc89-0d47-4bdb-ae82-d6ed5dfa7eaa",
+      "name": "Fecha"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ac1b4ab5-b036-4493-ad41-c48c46b8a0b5",
+              "leftValue": "={{ $json.ticket.responder_id }}",
+              "rightValue": "null",
+              "operator": {
+                "type": "number",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": "={{ false }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        464,
+        1392
+      ],
+      "id": "884a64e1-ecc7-4cbb-923f-d6d14b4e781c",
+      "name": "If1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        704,
+        1472
+      ],
+      "id": "a6a06fec-f13d-43ef-9ba3-349ac91b725b",
+      "name": "No Operation, do nothing1"
+    },
+    {
+      "parameters": {
+        "content": "# Validacion de que el ticket tenga agente\n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/components/sticky-notes/)",
+        "height": 608,
+        "width": 416,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        416,
+        1120
+      ],
+      "typeVersion": 1,
+      "id": "2b6e1396-253e-4ad4-bd6d-f5a5d8308ab0",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "url": "=https://domotessas.freshservice.com/api/v2/agents/{{ $('Switch').item.json.ticket.responder_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 2,
+              "batchInterval": 500
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2176,
+        1744
+      ],
+      "id": "7280c16c-2867-4ca3-9dd3-f5a3331bb920",
+      "name": "Agent_",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "Bm2Zjt9QpAdLVO7q",
+          "name": "Freshservices_produccion"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## se procede a dividir los tickets por agente y a enviar un excel con lockets sin documentacion y retrasados",
+        "height": 128,
+        "width": 2480,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -128,
+        720
+      ],
+      "typeVersion": 1,
+      "id": "c2d37e3d-b139-43fd-83d0-5fba9d822c58",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "##  Se evalua el retraso de el ticket agendado\n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/components/sticky-notes/)",
+        "height": 416,
+        "width": 1044
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1712,
+        1760
+      ],
+      "typeVersion": 1,
+      "id": "203643eb-48a1-44ab-a2f2-b39650486637",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "content": "## Obtener Tickets No Documentados\n\n\"Documentado == False\"\n\nNOTA: Cambiar a la API de producción",
+        "height": 368,
+        "width": 768,
+        "color": "#0C2400"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -3680,
+        1232
+      ],
+      "typeVersion": 1,
+      "id": "c21c2942-2852-4ec1-9ce4-a87ad5096aaf",
+      "name": "Sticky Note11"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        64,
+        1392
+      ],
+      "id": "f8f18331-588d-49a3-84aa-15e76d6b95fb",
+      "name": "Wait",
+      "webhookId": "a4199f8c-fcd9-4014-bdcb-0319ae75e495"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "page",
+              "value": 0,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -3472,
+        1392
+      ],
+      "id": "95f7df4d-00e3-4dfb-884d-d56abb1bfac7",
+      "name": "Init Page"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2",
+              "name": "page",
+              "value": "={{ $node['Code in JavaScript1'].json.page }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2560,
+        1392
+      ],
+      "id": "8f90c8ea-6da8-4545-a67b-9f274a15db8f",
+      "name": "Set Page"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first()?.json || {};\nconst currentPage = (input.page || 0) + 1;\n\n// Si la página anterior trajo menos de 100, ya no hay más\nif (input.hasMore === false) {\n  return [];\n}\n\nreturn [{ json: { page: currentPage } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3264,
+        1392
+      ],
+      "id": "50421005-aa83-4e0f-8a5c-aab275cb5650",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        -1408,
+        1376
+      ],
+      "id": "a5102d5e-c7f6-4cfe-adfd-9fc4843c0306",
+      "name": "Sort1"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -1232,
+        1376
+      ],
+      "id": "b75bbbef-54de-4a44-a382-48c0ef26227a",
+      "name": "Aggregate1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -2352,
+        1392
+      ],
+      "id": "e8612559-49b3-4e3b-8e42-f3956b6c7fd0",
+      "name": "Loop Over Items2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const tickets = Array.isArray($json.tickets) ? $json.tickets : [];\nconst staticData = $getWorkflowStaticData('global');\n\nif (!staticData.allTickets) staticData.allTickets = [];\nstaticData.allTickets.push(...tickets);\n\nreturn [{\n  json: {\n    page: $json.page,\n    count: tickets.length,\n    hasMore: tickets.length === 100,   // ← señal dinámica\n    total_acumulado: staticData.allTickets.length\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2736,
+        1392
+      ],
+      "id": "22e36a4b-da4b-49cf-98c5-d696b6dc0627",
+      "name": "Code in JavaScript5"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 16,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -4400,
+        1408
+      ],
+      "id": "7a63b3d4-bba4-4734-b731-0d32fb509ac2",
+      "name": "Every_day"
+    },
+    {
+      "parameters": {
+        "url": "=https://domotessas.freshservice.com/api/v2/tickets/filter?query=\"Documentacion:'False'\"&per_page=100&page={{ $json.page }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -3072,
+        1392
+      ],
+      "id": "a60a13a6-c328-46be-8442-be50afad5b10",
+      "name": "GET_Ticket",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "Bm2Zjt9QpAdLVO7q",
+          "name": "Freshservices_produccion"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "00f31925-8747-4c81-a0ba-51536e47a8af",
+              "leftValue": "={{ $json.isBusinessDay }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -3968,
+        1408
+      ],
+      "id": "4747db94-e95b-4829-8d77-e3cc6f34cbea",
+      "name": "If5"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -3728,
+        1696
+      ],
+      "id": "f3d9f195-bd9f-4263-bef2-5c7ce6bac8b0",
+      "name": "No Operation, do nothing3"
+    },
+    {
+      "parameters": {
+        "jsCode": "const FESTIVOS = new Set([\n  '2026-01-01',\n  '2026-01-12',\n  '2026-03-23',\n  '2026-04-02',\n  '2026-04-03',\n  '2026-05-01',\n  '2026-05-18',\n  '2026-06-08',\n  '2026-06-15',\n  '2026-06-29',\n  '2026-07-20',\n  '2026-08-07',\n  '2026-08-17',\n  '2026-10-12',\n  '2026-11-02',\n  '2026-11-16',\n  '2026-12-08',\n  '2026-12-25',\n]);\n\n// Fecha actual en Colombia\nconst nowCOL = new Date(\n  new Date().toLocaleString('en-US', {\n    timeZone: 'America/Bogota'\n  })\n);\n\nconst dow = nowCOL.getDay();\nconst today = nowCOL.toISOString().slice(0, 10);\n\n// true = día hábil\n// false = sábado, domingo o festivo\n\nconst isBusinessDay =\n  dow !== 0 &&\n  !FESTIVOS.has(today);\n\nreturn [\n  {\n    json: {\n      today,\n      isBusinessDay\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -4176,
+        1408
+      ],
+      "id": "06797a18-295d-4fbe-8aff-43481301cd51",
+      "name": "Festivos y domingos"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO tickets_doc (\n    ticket_id,\n    asunto,\n    fecha_creacion,\n    ultima_edicion,\n    id_estado,\n    updated_at,\n    agente,\n    estado_ticket\n)\nVALUES (\n    {{ $('HTTP Request1').first().json.ticket.id }},\n \n    '{{ $('HTTP Request1').first().json.ticket.subject.replace(/'/g, \"''\") }}',\n \n    '{{ $('HTTP Request1').first().json.ticket.created_at }}',\n \n    '{{ $('HTTP Request1').first().json.ticket.updated_at }}',\n \n    3,\n \n    CURRENT_TIMESTAMP,\n \n    '{{ (`${$(\"Agent_2\").first().json.agent.first_name} ${$(\"Agent_2\").first().json.agent.last_name}`).replace(/'/g, \"''\") }}',\n \n    '{{ $json.estado_ticket.replace(/'/g, \"''\") }}'\n)\n \nON CONFLICT (ticket_id)\n \nDO UPDATE SET\n    asunto = EXCLUDED.asunto,\n    fecha_creacion = EXCLUDED.fecha_creacion,\n    ultima_edicion = EXCLUDED.ultima_edicion,\n    id_estado = EXCLUDED.id_estado,\n    agente = EXCLUDED.agente,\n    estado_ticket = EXCLUDED.estado_ticket,\n    updated_at = CURRENT_TIMESTAMP;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2560,
+        1120
+      ],
+      "id": "6470b3dd-ed5d-4cfe-ab77-5d727d8ae42d",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "6PRFJjAso3ivzsPz",
+          "name": "Listas"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const idsProcesados = new Set(\n  $('Filter').all().map(item => Number(item.json.ticket_id))\n);\n\nconst todosIds = $('Aggregate1').first().json.id;\n\nreturn todosIds\n  .filter(id => !idsProcesados.has(Number(id)))\n  .map(id => ({\n    json: {\n      id\n    }\n  }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -816,
+        1376
+      ],
+      "id": "89ea8b8f-4d00-47fc-aa94-0e32c622d5e0",
+      "name": "Filter_tickets"
+    },
+    {
+      "parameters": {
+        "toRecipients": "={{ $('Armar_excel').item.json.correo }}",
+        "subject": "=[AI AGENT] 🟡 Auditoría diaria de tickets – Cierre de jornada {{$now.format('DD-MM')}} ",
+        "bodyContent": "=Estimado {{ $('Armar_excel').item.json.tickets[0].nombre_agente }},\n\nEn la revisión de cierre del día se identificaron tickets con novedades que requieren atención:\n\n* Tickets sin documentación completa\n* Tickets con atraso en gestión o seguimiento\n* Posibles riesgos de incumplimiento de SLA\n\nAdjunto encontrarán el consolidado en Excel con el detalle para su respectiva validación y actualización.\n\nPor favor, revisar y normalizar los casos lo antes posible para mantener la trazabilidad y calidad del servicio.\n\nAgente IA - DomiSoporte 🤖 ",
+        "additionalFields": {
+          "attachments": {
+            "attachments": [
+              {
+                "binaryPropertyName": "={{ Object.keys($('Convert to File').item.binary)[0] }}"
+              }
+            ]
+          },
+          "ccRecipients": "soporte11@domotes.com, soporte4@domotes.com"
+        }
+      },
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        1376,
+        16
+      ],
+      "id": "f1706a37-5bbf-4705-ae80-1cf0705cc2b5",
+      "name": "Notificar_retraso",
+      "webhookId": "2fcd180e-344a-44f7-acc1-327a13ca4c3f",
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "s0xybDQx5LUnGzMU",
+          "name": "Microsoft Outlook account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Limpiar acumulador al inicio de la ejecución\n$getWorkflowStaticData('global').allTickets = [];\n\n// Iniciar en página 1 (Freshservice usa paginación 1-based)\nreturn [{ json: { page: 1 } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3648,
+        1392
+      ],
+      "id": "ad3c751c-2d63-4b76-ba41-2f0bf35cfa08",
+      "name": "VariableGloabl"
+    },
+    {
+      "parameters": {
+        "content": "## Mapear la mesa de ayuda por pagina\n\nObtener todos los tickets sin documentar ",
+        "height": 368,
+        "width": 816,
+        "color": "#0C2400"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2784,
+        1232
+      ],
+      "typeVersion": 1,
+      "id": "750d1533-bd5f-4089-b064-8dd08e1ecdcc",
+      "name": "Sticky Note13"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Recuperar todos los tickets acumulados\nconst allTickets = $getWorkflowStaticData('global').allTickets || [];\n\n// Retornar como un solo item con el array completo\nreturn [{ \n  json: { \n    tickets: allTickets, \n    total: allTickets.length \n  } \n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2128,
+        1376
+      ],
+      "id": "d7eb8383-6ab7-4f6c-8d4f-2f8e540db52c",
+      "name": "VariableGlobalLista"
+    },
+    {
+      "parameters": {
+        "content": "## Agrupamos, filtramos, validamos y creamos el array final\n\nPreprocesamiento de los datos antes de auditar",
+        "height": 368,
+        "width": 1184,
+        "color": "#0C2400"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1680,
+        1232
+      ],
+      "typeVersion": 1,
+      "id": "d0f5f7da-111f-4f24-a84f-103447c4eece",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Recorre todos los items de entrada\nconst results = [];\n\nfor (const item of items) {\n  \n  // Validar que exista el arreglo tickets\n  if (item.json.tickets && Array.isArray(item.json.tickets)) {\n\n    // Filtrar solo los tickets tipo Incident\n    const incidentes = item.json.tickets.filter(ticket => \n      ticket.type &&\n      ticket.type.toLowerCase() === 'incident'\n    );\n\n    // Retornar cada incidente como item independiente\n    for (const incidente of incidentes) {\n      results.push({\n        json: incidente\n      });\n    }\n  }\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1856,
+        1376
+      ],
+      "id": "3e584c4d-8e82-46d6-b725-f716589862cb",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "const staticData = $getWorkflowStaticData('global');\n\nconst atrasados = staticData.atrasados || [];\nconst sinDoc    = staticData.sinDoc    || [];\nconst agendados = staticData.agendados || [];\n\n// Limpiar para la próxima ejecución\nstaticData.atrasados = [];\nstaticData.sinDoc    = [];\nstaticData.agendados = [];\n\nreturn [{\n  json: {\n    atrasados,\n    sinDoc,\n    agendados,\n    total_atrasados: atrasados.length,\n    total_sin_doc:   sinDoc.length,\n    total_agendados: agendados.length\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        880
+      ],
+      "id": "1af1f835-3e8f-40bd-b3a4-1879bc533ca4",
+      "name": "Listas_informes 1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\n \nconst result = {};\n \nfunction ensure(email) {\n  if (!result[email]) {\n    result[email] = {\n      atrasados: [],\n      sinDoc: [],\n      agendados: []\n    };\n  }\n}\n \n// procesar atrasados\nfor (const item of (input.atrasados || [])) {\n  const email = item.agente_email;\n  ensure(email);\n  result[email].atrasados.push({\n    ticket_id: item.ticket_id,\n    tipo_caso: item.tipo_caso,\n    estado: item.estado,\n    nombre: item.nombre,\n    asunto: item.asunto,\n    fecha_creacion: item.fecha_inicio,\n    fecha_ultima_edicion: item.fecha_ultima_edicion,\n    responder_id: item.responder_id,\n    Horas_de_atraso_laborales: item.Horas_de_atraso_laborales,\n    estado_ticket: item.estado_ticket\n  });\n}\n \n// procesar sin documentacion\nfor (const item of (input.sinDoc || [])) {\n  const email = item.agente_email;\n  ensure(email);\n  result[email].sinDoc.push({\n    ticket_id: item.ticket_id,\n    tipo_de_caso: item.tipo,\n    nombre: item.nombre,\n    fecha_creacion: item.fecha_creacion,\n    agente_email: item.agente_email,\n    asunto: item.Asunto,\n    ultima_modificacion: item.ultima_modificacion,\n    tiempo_abierto: item.tiempo_abierto,\n    estado_ticket: item.estado_ticket\n  });\n}\n \n// procesar agendados\nfor (const item of (input.agendados || [])) {\n  const email = item.agente_email;\n  ensure(email);\n  result[email].agendados.push({\n    ticket_id: item.ticket_id,\n    tipo: item.tipo_caso,\n    asunto: item.asunto,\n    nombre: item.nombre,\n    estado: item.estado,\n    responder_id: item.responder_id,\n    fecha_creacion: item.fecha_inicio,\n    fecha_ultima_edicion: item.fecha_ultima_edicion,\n    estado_ticket: item.estado_ticket\n  });\n}\n\nreturn [{ json: result }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        880
+      ],
+      "id": "e2a3d116-6cea-4657-ae4e-9235d0972d36",
+      "name": "Distincion x agents1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst result = [];\n \n// ─── Parsea fechas ───────────────────────────────────────────────────────────\nconst parseFecha = (str) => {\n  if (!str) return null;\n \n  // Intentar ISO primero\n  const iso = new Date(str);\n \n  if (!isNaN(iso)) return iso;\n \n  // Formato: \"24/04/2026\"\n  const match = str.match(/(\\d{2})\\/(\\d{2})\\/(\\d{4})/);\n \n  if (!match) return null;\n \n  const [, day, month, year] = match;\n \n  return new Date(Date.UTC(+year, +month - 1, +day));\n};\n \n// ─── Formatea solo fecha ─────────────────────────────────────────────────────\nconst formatFecha = (val) => {\n  const date = parseFecha(val);\n \n  if (!date || isNaN(date)) return '';\n \n  return date.toLocaleDateString('es-CO', {\n    timeZone: 'America/Bogota',\n    day: '2-digit',\n    month: '2-digit',\n    year: 'numeric'\n  });\n};\n \n// ─── Diferencia entre fechas ────────────────────────────────────────────────\nconst calcDiferencia = (inicio, fin) => {\n  const a = parseFecha(inicio);\n  const b = parseFecha(fin);\n \n  if (!a || !b) return '';\n \n  const ms = b - a;\n \n  if (ms < 0) return '';\n \n  const dias  = Math.floor(ms / (1000 * 60 * 60 * 24));\n  const horas = Math.floor((ms % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));\n  const mins  = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60));\n \n  return `${dias}d ${horas}h ${mins}m`;\n};\n \n// ─── Recorrer agentes ───────────────────────────────────────────────────────\nfor (const [correo, data] of Object.entries(input)) {\n  const tickets = [];\n \n  // 🔴 Atrasados\n  for (const t of (data.atrasados || [])) {\n    tickets.push({\n      Agente: t.nombre,\n      Ticket_ID: t.ticket_id,\n      Tipo: t.tipo_caso,\n      Asunto: t.asunto,\n      Creado_El: formatFecha(t.fecha_creacion),\n      Ultima_Edicion: formatFecha(t.fecha_ultima_edicion),\n      Estado_Auditoria: t.estado,\n      Tiempo_Abierto: calcDiferencia(t.fecha_creacion, t.fecha_ultima_edicion),\n      Horas_Atraso: `${t.Horas_de_atraso_laborales}h`,\n      Estado_Ticket:t.estado_ticket\n    });\n  }\n \n  // 🔵 Sin documentar\n  for (const t of (data.sinDoc || [])) {\n    tickets.push({\n      Agente: t.nombre,\n      Ticket_ID: t.ticket_id,\n      Tipo: t.tipo_de_caso,\n      Estado_Auditoria: 'No Documentado',\n      Asunto: t.asunto,\n      Creado_El: formatFecha(t.fecha_creacion),\n      Ultima_Edicion: formatFecha(t.ultima_modificacion),\n      Tiempo_Abierto:t.tiempo_abierto,\n      Estado_Ticket:t.estado_ticket\n    });\n  }\n \n  // 🟡 Agendados\n  for (const t of (data.agendados || [])) {\n    tickets.push({\n      Agente: t.nombre,\n      Ticket_ID: t.ticket_id,\n      Tipo: t.tipo,\n      Asunto: t.asunto,\n      Creado_El: formatFecha(t.fecha_creacion),\n      Ultima_Edicion: formatFecha(t.fecha_ultima_edicion),\n      Estado_Auditoria: t.estado,\n      Tiempo_Abierto: calcDiferencia(t.fecha_creacion, t.fecha_ultima_edicion),\n      Estado_Ticket:t.estado_ticket,\n    });\n  }\n \n  result.push({\n    correo,\n    total_tickets: tickets.length,\n    tickets\n  });\n}\n \nreturn result.map(item => ({ json: item }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        880
+      ],
+      "id": "bca28825-67cd-4427-8a5e-0145a5795935",
+      "name": "Armar_excel1"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "binaryPropertyName": "=Auditoria ticket atrasados {{$now.format('DD-MM')}}",
+        "options": {
+          "fileName": "=Auditoria ticket atrasados {{$now.format('DD-MM')}}.xlsx"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1376,
+        896
+      ],
+      "id": "02d5d2bd-5788-4ac0-aca1-257245ee7376",
+      "name": "Convert to File1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        912,
+        880
+      ],
+      "id": "4c1d7e01-dd90-452b-8c98-31b34b06be10",
+      "name": "Loop Over Items3"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst output = [];\n\nfor (const item of items) {\n  const correo = item.json.correo;\n  const tickets = item.json.tickets || [];\n\n  for (const t of tickets) {\n    output.push({\n      json: {\n        Agente: t.Agente,\n        Ticket_ID: t.Ticket_ID,\n        Tipo: t.Tipo,\n        Asunto: t.Asunto,\n        Creado_El: t.Creado_El,\n        Ultima_Edicion: t.Ultima_Edicion,\n        Estado_Ticket: t.Estado_Ticket,\n        Estado_Auditoria: t.Estado_Auditoria,\n        Tiempo_Abierto: t.Tiempo_Abierto || null\n      }\n    });\n  }\n}\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        896
+      ],
+      "id": "c30e15e4-7c54-4c9d-840f-e6e2513ddf3e",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "toRecipients": "={{ $('Armar_excel1').item.json.correo }}",
+        "subject": "=[AI AGENT] 🟡 Auditoría diaria de tickets – Cierre de jornada {{$now.format('DD-MM')}} ",
+        "bodyContent": "=Estimado {{ $('Armar_excel1').item.json.tickets[0].Agente }},\n\nEn la revisión de cierre del día se identificaron tickets con novedades que requieren atención:\n\n* Tickets sin documentación completa\n* Tickets con atraso en gestión o seguimiento\n* Posibles riesgos de incumplimiento de SLA\n\nAdjunto encontrarán el consolidado en Excel con el detalle para su respectiva validación y actualización.\n\nPor favor, revisar y normalizar los casos lo antes posible para mantener la trazabilidad y calidad del servicio.\n\nAgente IA - DomiSoporte 🤖 ",
+        "additionalFields": {
+          "attachments": {
+            "attachments": [
+              {
+                "binaryPropertyName": "={{ Object.keys($('Convert to File1').item.binary)[0] }}"
+              }
+            ]
+          },
+          "ccRecipients": "soporte11@domotes.com, soporte4@domotes.com"
+        }
+      },
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        1584,
+        896
+      ],
+      "id": "e0b62e95-0809-4350-b2eb-589a328893b9",
+      "name": "Notificar_retraso2",
+      "webhookId": "2fcd180e-344a-44f7-acc1-327a13ca4c3f",
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "s0xybDQx5LUnGzMU",
+          "name": "Microsoft Outlook account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const staticData = $getWorkflowStaticData('global');\nif (!staticData.atrasados) staticData.atrasados = [];\n \n// ── Mapeo de estados ──────────────────────────────────────────────────────────\nconst STATUS_MAP = {\n  2: 'En proceso',\n  3: 'Esperando su respuesta',\n  4: 'El ticket ha sido Resuelto',\n  5: 'El ticket ha sido cerrado',\n  6: 'Agendado',\n  7: 'En Proceso',\n  8: 'Esperando Respuesta',\n  9: 'Solicitud Finalizada',\n  10: 'Escalado a Fabrica',\n  11: 'El ticket ha sido Reabierto',\n};\n \nconst statusCode = $('HTTP Request1').first().json.ticket.status;\nconst estado_ticket = STATUS_MAP[statusCode] ?? `Desconocido (${statusCode})`;\n \n// ── Acumulado ─────────────────────────────────────────────────────────────────\nstaticData.atrasados.push({\n  ticket_id:            $('HTTP Request1').first().json.ticket.id,\n  asunto:               $('HTTP Request1').first().json.ticket.subject,\n  tipo_caso:            $('HTTP Request1').first().json.ticket.type,\n  nombre:               `${$('Agent_2').first().json.agent.first_name} ${$('Agent_2').first().json.agent.last_name}`,\n  responder_id:         $('HTTP Request1').first().json.ticket.responder_id,\n  agente_email:         $('Agent_2').first().json.agent.email,\n  Horas_de_atraso_laborales: $('Validate_date').first().json.businessHours,\n  Tiempo_formateado:    $('Validate_date').first().json.tiempo_formateado,\n  fecha_inicio:         $('HTTP Request1').first().json.ticket.created_at,\n  fecha_ultima_edicion: $('HTTP Request1').first().json.ticket.updated_at,\n  estado:               'Atrasado',\n  estado_ticket,                                        // ✅ \"Abierto\" | \"Pendiente\" | \"Esperando respuesta\"\n});\n \nreturn [{ json: { acumulado: true } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2736,
+        1120
+      ],
+      "id": "9dbabf51-fe3f-45ce-8cbe-a1df8afbf033",
+      "name": "Acomulador Atrasado"
+    },
+    {
+      "parameters": {
+        "jsCode": "const staticData = $getWorkflowStaticData('global');\nif (!staticData.agendados) staticData.agendados = [];\n \n// ── Mapeo de estados ──────────────────────────────────────────────────────────\nconst STATUS_MAP = {\n  2: 'En proceso',\n  3: 'Esperando su respuesta',\n  4: 'El ticket ha sido Resuelto',\n  5: 'El ticket ha sido cerrado',\n  6: 'Agendado',\n  7: 'En Proceso',\n  8: 'Esperando Respuesta',\n  9: 'Solicitud Finalizada',\n  10: 'Escalado a Fabrica',\n  11: 'El ticket ha sido Reabierto',\n};\n \nconst statusCode  = $('HTTP Request1').first().json.ticket.status;\nconst estado_ticket = STATUS_MAP[statusCode] ?? `Desconocido (${statusCode})`;\n \n// ── Acumulado ─────────────────────────────────────────────────────────────────\nstaticData.agendados.push({\n  ticket_id:            $('HTTP Request1').first().json.ticket.id,\n  asunto:               $('HTTP Request1').first().json.ticket.subject,\n  tipo_caso:            $('HTTP Request1').first().json.ticket.type,\n  nombre:               `${$('Agent_').first().json.agent.first_name} ${$('Agent_').first().json.agent.last_name}`,\n  responder_id:         $('HTTP Request1').first().json.ticket.requester_id,\n  agente_email:         $('Agent_').first().json.agent.email,\n  Horas_de_atraso_laborales: $('Fecha').first().json.businessHours,\n  Tiempo_formateado:    $('Fecha').first().json.tiempo_formateado,\n  fecha_inicio:         $('HTTP Request1').first().json.ticket.created_at,\n  fecha_ultima_edicion: $('HTTP Request1').first().json.ticket.updated_at,\n  estado:               'Atrasado Agendado',\n  estado_ticket,                                        // ✅ \"Abierto\" | \"Pendiente\" | \"Esperando respuesta\"\n});\n \nreturn [{ json: { acumulado: true } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2576,
+        1744
+      ],
+      "id": "7c9a7c6b-4b02-40e3-be8a-475f4b1e27f9",
+      "name": "Agendado"
+    },
+    {
+      "parameters": {
+        "url": "=https://domotessas.freshservice.com/api/v2/tickets/{{ $json.ticket.id }}/conversations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 2,
+              "batchInterval": 500
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1520,
+        1136
+      ],
+      "id": "2dc4ba88-7272-4a5a-b44d-04e80a412fb2",
+      "name": "Conversaciones",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "Bm2Zjt9QpAdLVO7q",
+          "name": "Freshservices_produccion"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ── Datos desde nodos separados ───────────────────────────────────────────────\n// El ticket viene del HTTP Request1 (referenciado por nombre)\n// Las conversaciones vienen del nodo Conversaciones ($json directo)\nconst ticket        = $('HTTP Request1').first().json.ticket;\nconst conversations = $json.conversations ?? [];\nconst responder_id  = ticket.responder_id;\n\n// ── Ordenar cronológicamente ──────────────────────────────────────────────────\nconst sorted = [...conversations].sort(\n  (a, b) => new Date(a.created_at) - new Date(b.created_at)\n);\n\n// ── Array de intercambios con tiempo entre cada mensaje ───────────────────────\nconst intercambios = sorted.map((conv, i) => {\n  const esAgente = conv.user_id === responder_id && conv.incoming === false;\n\n  let tiempo_desde_anterior = null;\n  if (i > 0) {\n    const diffMs    = new Date(conv.created_at) - new Date(sorted[i - 1].created_at);\n    const diffHoras = diffMs / (1000 * 60 * 60);\n    tiempo_desde_anterior = `${diffHoras.toFixed(2)}h`;\n  }\n\n  return {\n    orden:                i + 1,\n    de:                   esAgente ? \"agente\" : \"usuario\",\n    para:                 esAgente ? \"usuario\" : \"agente\",\n    created_at:           conv.created_at,\n    tiempo_desde_anterior,\n    extracto:             conv.body_text?.slice(0, 80) ?? \"\",\n  };\n});\n\n// ── Última actividad del agente → horas hábiles desde entonces hasta ahora ────\n// (mantiene la lógica original del If2 que usa ultima_actividad >= 16h)\nconst agentConversations = sorted.filter(\n  c => c.user_id === responder_id && c.incoming === false\n);\n\nconst lastAgentActivity = agentConversations.length > 0\n  ? new Date(agentConversations[agentConversations.length - 1].updated_at)\n  : new Date(ticket.created_at);\n\nconst start = lastAgentActivity;\nconst end   = new Date();\n\n// ── Festivos Colombia 2026 ────────────────────────────────────────────────────\nconst holidays = new Set([\n  \"2026-01-01\",\"2026-01-12\",\"2026-03-23\",\"2026-04-02\",\"2026-04-03\",\n  \"2026-05-01\",\"2026-05-18\",\"2026-06-08\",\"2026-06-15\",\"2026-06-29\",\n  \"2026-07-20\",\"2026-08-07\",\"2026-08-17\",\"2026-10-12\",\"2026-11-02\",\n  \"2026-11-16\",\"2026-12-08\",\"2026-12-25\"\n]);\n\nconst TURNOS = [\n  { ini: 8 * 60,       fin: 12 * 60 + 30 },\n  { ini: 13 * 60 + 30, fin: 17 * 60      },\n];\n\nconst toBogotaDateStr = (d) =>\n  d.toLocaleDateString(\"en-CA\", { timeZone: \"America/Bogota\" });\n\nconst bogotaMinutes = (d) => {\n  const parts = new Intl.DateTimeFormat(\"es-CO\", {\n    timeZone: \"America/Bogota\",\n    hour: \"2-digit\", minute: \"2-digit\", hour12: false,\n  }).formatToParts(d);\n  const h = parseInt(parts.find(p => p.type === \"hour\").value);\n  const m = parseInt(parts.find(p => p.type === \"minute\").value);\n  return h * 60 + m;\n};\n\nlet totalMins = 0;\nlet current   = new Date(start);\n\nwhile (current < end) {\n  const dateStr   = toBogotaDateStr(current);\n  const day       = new Date(dateStr + \"T12:00:00\").getDay();\n  const isWeekend = day === 0 || day === 6;\n  const isHoliday = holidays.has(dateStr);\n\n  if (!isWeekend && !isHoliday) {\n    const isFirstDay = dateStr === toBogotaDateStr(start);\n    const isLastDay  = dateStr === toBogotaDateStr(end);\n\n    for (const turno of TURNOS) {\n      const desde = isFirstDay ? Math.max(bogotaMinutes(start), turno.ini) : turno.ini;\n      const hasta = isLastDay  ? Math.min(bogotaMinutes(end),   turno.fin) : turno.fin;\n      if (hasta > desde) totalMins += hasta - desde;\n    }\n  }\n\n  current = new Date(dateStr + \"T00:00:00-05:00\");\n  current.setDate(current.getDate() + 1);\n}\n\nconst businessHours     = totalMins / 60;\nconst horas             = Math.floor(businessHours);\nconst minutos           = Math.round((businessHours - horas) * 60);\nconst tiempo_formateado = `${horas}h ${minutos}min`;\nconst UMBRAL_HORAS      = 16;\n\n// ── Resultado ─────────────────────────────────────────────────────────────────\nreturn [{\n  json: {\n    // ── Lo que usa If2 (no tocar) ──\n    result:               businessHours >= UMBRAL_HORAS,\n    ultima_actividad:     `${Number(businessHours.toFixed(2))}h`,\n    businessHours:        `${Number(businessHours.toFixed(2))}h`,\n    tiempo_formateado,\n\n    // ── Nuevo: detalle de la conversación ──\n    ticket_id:            ticket.id,\n    agente_respondio:     agentConversations.length > 0,\n    total_mensajes:       sorted.length,\n    intercambios,\n\n    // ── Debug ──\n    tiene_conversaciones: conversations.length > 0,\n    start_used:           start.toISOString(),\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1696,
+        1136
+      ],
+      "id": "acb34745-8fd3-499b-b73d-fe1294a8c73a",
+      "name": "Validate_date"
+    },
+    {
+      "parameters": {
+        "jsCode": "const estado_ticket = {\n    2: 'Abierto',\n    3: 'Pendiente',\n    7: 'Esperando respuesta',\n    8: 'Esperando respuesta'\n}[$('HTTP Request1').first().json.ticket.status] ?? 'Desconocido';\n\nreturn { estado_ticket };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2336,
+        1120
+      ],
+      "id": "2e9d435d-e505-4f64-b60b-6fa3b17d50b8",
+      "name": "Code in JavaScript4"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO tickets_doc (\n    ticket_id,\n    asunto,\n    fecha_creacion,\n    ultima_edicion,\n    id_estado,\n    updated_at,\n    agente,\n    estado_ticket\n)\nVALUES (\n    {{ $('HTTP Request1').first().json.ticket.id }},\n \n    '{{ $('HTTP Request1').first().json.ticket.subject.replace(/'/g, \"''\") }}',\n \n    '{{ $('HTTP Request1').first().json.ticket.created_at }}',\n \n    '{{ $('HTTP Request1').first().json.ticket.updated_at }}',\n \n    4,\n \n    CURRENT_TIMESTAMP,\n \n    '{{ (`${$(\"Agent_\").first().json.agent.first_name} ${$(\"Agent_\").first().json.agent.last_name}`).replace(/'/g, \"''\") }}',\n \n    '{{ $('Status').item.json.estado_ticket.replace(/'/g, \"''\") }}'\n)\n \nON CONFLICT (ticket_id)\n \nDO UPDATE SET\n    asunto = EXCLUDED.asunto,\n    fecha_creacion = EXCLUDED.fecha_creacion,\n    ultima_edicion = EXCLUDED.ultima_edicion,\n    id_estado = EXCLUDED.id_estado,\n    agente = EXCLUDED.agente,\n    estado_ticket = EXCLUDED.estado_ticket,\n    updated_at = CURRENT_TIMESTAMP;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2384,
+        1744
+      ],
+      "id": "7dc1588f-4d97-44cc-8697-d6ca10c3381f",
+      "name": "Agendados_retrasados",
+      "credentials": {
+        "postgres": {
+          "id": "6PRFJjAso3ivzsPz",
+          "name": "Listas"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const estado_ticket = {\n    2: 'Abierto',\n    3: 'Pendiente',\n    7: 'Esperando respuesta',\n    8: 'Esperando respuesta'\n}[$('HTTP Request1').first().json.ticket.status] ?? 'Desconocido';\n\nreturn { estado_ticket };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1984,
+        1744
+      ],
+      "id": "6bf2790b-042a-416a-a6e1-1f81c7d54c02",
+      "name": "Status"
+    }
+  ],
+  "connections": {
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Filter_tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Listas_informes 1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analizador": {
+      "main": [
+        [
+          {
+            "node": "Acomulador 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No Operation, do nothing": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent_2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listas_informes ": {
+      "main": [
+        [
+          {
+            "node": "Distincion x agents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acomulador 2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Agent_2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Distincion x agents": {
+      "main": [
+        [
+          {
+            "node": "Armar_excel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar_excel": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Notificar_retraso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Conversaciones",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Conversaciones",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Conversaciones",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Analizador",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Analizador",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fecha",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Conversaciones",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "no hace nada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "no hace nada": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fecha": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No Operation, do nothing1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent_": {
+      "main": [
+        [
+          {
+            "node": "Agendados_retrasados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Init Page": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Page": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "GET_Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items2": {
+      "main": [
+        [
+          {
+            "node": "VariableGlobalLista",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript5": {
+      "main": [
+        [
+          {
+            "node": "Set Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every_day": {
+      "main": [
+        [
+          {
+            "node": "Festivos y domingos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET_Ticket": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If5": {
+      "main": [
+        [
+          {
+            "node": "VariableGloabl",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Festivos y domingos": {
+      "main": [
+        [
+          {
+            "node": "If5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Acomulador Atrasado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter_tickets": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar_retraso": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VariableGloabl": {
+      "main": [
+        [
+          {
+            "node": "Init Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VariableGlobalLista": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Sort1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listas_informes 1": {
+      "main": [
+        [
+          {
+            "node": "Distincion x agents1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Distincion x agents1": {
+      "main": [
+        [
+          {
+            "node": "Armar_excel1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar_excel1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File1": {
+      "main": [
+        [
+          {
+            "node": "Notificar_retraso2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items3": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Convert to File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar_retraso2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acomulador Atrasado": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agendado": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversaciones": {
+      "main": [
+        [
+          {
+            "node": "Validate_date",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate_date": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript4": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agendados_retrasados": {
+      "main": [
+        [
+          {
+            "node": "Agendado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status": {
+      "main": [
+        [
+          {
+            "node": "Agent_",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Every_day": [
+      {
+        "timestamp": "2026-06-25T16:30:54.014-05:00",
+        "Readable date": "June 25th 2026, 4:30:54 pm",
+        "Readable time": "4:30:54 pm",
+        "Day of week": "Thursday",
+        "Year": "2026",
+        "Month": "June",
+        "Day of month": "25",
+        "Hour": "16",
+        "Minute": "30",
+        "Second": "54",
+        "Timezone": "America/Bogota (UTC-05:00)"
+      }
+    ]
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0063d9ef8a990d0a87e6c46d7784a1d073f5a7f689cf5bc689e37843d23c7cab"
+  }
+}
